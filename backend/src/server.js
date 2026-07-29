@@ -57,6 +57,14 @@ app.post('/api/auth/session', createSessionHandler)
 app.post('/api/analyze', upload.single('resume'), analyzeHandler)
 app.get('/api/analyses/recent', listRecentAnalysesHandler)
 
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err?.message || err)
+  res.status(500).json({
+    message: 'Internal server error.',
+    error: err?.message || 'Unknown error',
+  })
+})
+
 app.listen(port, () => {
   console.log(`Backend running on http://localhost:${port}`)
 })

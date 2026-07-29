@@ -4,12 +4,16 @@ const { analyzeResumeWithLlm } = require('../services/geminiAnalyzer')
 const { parseResumeFile } = require('../services/resumeParser')
 
 async function analyzeHandler(req, res) {
-  const { jdText = '', resumeText = '' } = req.body
-  const resumeFile = req.file
-
-  let parsedResumeText = resumeText
-
   try {
+    if (!req.body || typeof req.body !== 'object') {
+      return res.status(400).json({ message: 'Invalid request body. Use multipart/form-data with jdText and resume fields.' })
+    }
+
+    const { jdText = '', resumeText = '' } = req.body
+    const resumeFile = req.file
+
+    let parsedResumeText = resumeText
+
     if (resumeFile) {
       parsedResumeText = await parseResumeFile(resumeFile)
     }
@@ -42,8 +46,9 @@ async function analyzeHandler(req, res) {
       error: error.message,
     })
   } finally {
-    if (resumeFile?.path) {
-      await fs.unlink(resumeFile.path).catch(() => {})
+    const file = req?.file
+    if (file?.path) {
+      await fs.unlink(file.path).catch(() => {})
     }
   }
 }
