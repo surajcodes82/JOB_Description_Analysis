@@ -396,10 +396,6 @@ async function analyzeResumeWithGemini(jdText, resumeText) {
 
     const rawText = payload?.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('\n') || ''
 
-    if (!rawText.trim()) {
-      throw new Error('Gemini returned an empty response.')
-    }
-
     return parseAnalysisWithFallback(rawText, jdText, resumeText)
   } finally {
     clearTimeout(timeout)
@@ -450,9 +446,6 @@ async function analyzeResumeWithSarvam(jdText, resumeText) {
     }
 
     const rawText = payload?.choices?.[0]?.message?.content || ''
-    if (!String(rawText).trim()) {
-      throw new Error('Sarvam returned an empty response.')
-    }
 
     return parseAnalysisWithFallback(rawText, jdText, resumeText)
   } finally {
