@@ -465,7 +465,11 @@ async function analyzeResumeWithLlm(jdText, resumeText) {
     return analyzeResumeWithSarvam(jdText, resumeText)
   }
 
-  return analyzeResumeWithGemini(jdText, resumeText)
+  if (process.env.GEMINI_API_KEY) {
+    return analyzeResumeWithGemini(jdText, resumeText)
+  }
+
+  return buildHeuristicAnalysis(jdText, resumeText)
 }
 
 module.exports = {

@@ -16,8 +16,12 @@ const { connectMongo, getDbStatus } = require('./config/database')
 const app = express()
 const port = Number(process.env.PORT || 5000)
 
-if (!process.env.SARVAM_API_KEY && !process.env.GEMINI_API_KEY) {
-  console.warn('No LLM API key found. Set SARVAM_API_KEY or GEMINI_API_KEY in backend/.env for /api/analyze.')
+if (process.env.SARVAM_API_KEY) {
+  console.log('LLM provider: Sarvam AI')
+} else if (process.env.GEMINI_API_KEY) {
+  console.log('LLM provider: Google Gemini')
+} else {
+  console.warn('No LLM API key set (SARVAM_API_KEY or GEMINI_API_KEY). The /api/analyze endpoint will use rule-based heuristic analysis only.')
 }
 
 const uploadDirectory = path.join(__dirname, '..', 'uploads')
