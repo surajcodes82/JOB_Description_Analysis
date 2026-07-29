@@ -10,7 +10,7 @@ function getSarvamApiUrl() {
 }
 
 function getSarvamModel() {
-  return process.env.SARVAM_MODEL || 'sarvam-30b'
+  return process.env.SARVAM_MODEL || 'sarvam-105b'
 }
 
 const JD_KEEP_KEYWORDS = [
