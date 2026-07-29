@@ -41,7 +41,7 @@ function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [rewriteCopyMessage, setRewriteCopyMessage] = useState('')
 
-  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/$/, '')
+  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'https://job-description-analysis-qe02.onrender.com').replace(/\/$/, '')
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
