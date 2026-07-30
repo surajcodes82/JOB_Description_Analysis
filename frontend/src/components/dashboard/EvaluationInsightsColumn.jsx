@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { Document, Packer, Paragraph, TextRun } from 'docx'
 import FeatureRowList from './FeatureRowList'
 
 function EvaluationInsightsColumn({
@@ -10,13 +11,48 @@ function EvaluationInsightsColumn({
   rewriteCopyMessage,
   onRewriteCopy,
 }) {
-  const handleDownload = useCallback(() => {
+  const handleDownload = useCallback(async () => {
     if (!rewriteText) return
-    const blob = new Blob([rewriteText], { type: 'text/plain;charset=utf-8' })
+
+    const lines = rewriteText.split('\n').filter(Boolean)
+    const children = []
+
+    for (const line of lines) {
+      const trimmed = line.trim()
+      const isHeading = trimmed.length < 80 && /[A-Z]/.test(trimmed[0]) && !trimmed.endsWith('.') && !trimmed.endsWith(',')
+      children.push(
+        new Paragraph({
+          spacing: { after: 120 },
+          children: [
+            new TextRun({
+              text: trimmed,
+              bold: isHeading,
+              size: isHeading ? 28 : 22,
+              font: 'Calibri',
+            }),
+          ],
+        }),
+      )
+    }
+
+    const doc = new Document({
+      title: 'Rewritten Resume',
+      description: 'JD-matched resume rewrite',
+      styles: {
+        default: {
+          document: {
+            run: { font: 'Calibri', size: 22 },
+          },
+        },
+      },
+      sections: [{ children }],
+    })
+
+    const blob = await Packer.toBlob(doc)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'rewritten_resume.txt'
+    a.download = 'rewritten_resume.docx'
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
