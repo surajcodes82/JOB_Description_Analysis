@@ -29,7 +29,7 @@ function CandidateDashboard({
               Candidate Dashboard
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-slate-600">
-              Paste a Job Description, upload your resume, and get a structured analysis with India-focused career guidance.
+              Paste a Job Description, upload your resume — if skills don't match, the resume auto-rewrites to fit the JD. Download the ready version.
             </p>
           </div>
 

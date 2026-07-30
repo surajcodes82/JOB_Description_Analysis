@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import FeatureRowList from './FeatureRowList'
 
 function EvaluationInsightsColumn({
@@ -9,6 +10,19 @@ function EvaluationInsightsColumn({
   rewriteCopyMessage,
   onRewriteCopy,
 }) {
+  const handleDownload = useCallback(() => {
+    if (!rewriteText) return
+    const blob = new Blob([rewriteText], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'rewritten_resume.txt'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }, [rewriteText])
+
   return (
     <div className="space-y-5 self-start">
       <div>
@@ -45,20 +59,33 @@ function EvaluationInsightsColumn({
 
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-base font-bold text-slate-900">One-click Resume Rewrite</p>
-          <button
-            type="button"
-            onClick={onRewriteCopy}
-            className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2 text-sm font-bold text-white shadow-md shadow-cyan-200/60 transition duration-200 hover:-translate-y-0.5 hover:brightness-110"
-          >
-            Rewrite & Copy
-          </button>
+          <p className="text-base font-bold text-slate-900">JD-Matched Resume Rewrite</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onRewriteCopy}
+              className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+            >
+              Copy
+            </button>
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={!rewriteText}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700 disabled:opacity-40"
+            >
+              Download
+            </button>
+          </div>
         </div>
+        <p className="mt-2 text-xs text-slate-500">
+          Resume auto-rewritten for the Job Description. Copy or download the ready-to-use version.
+        </p>
         <textarea
           readOnly
           rows={7}
           value={rewriteText}
-          className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+          className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
           placeholder="Rewritten resume will appear here after analysis."
         />
         {rewriteCopyMessage ? <p className="mt-2 text-sm font-semibold text-teal-700">{rewriteCopyMessage}</p> : null}
