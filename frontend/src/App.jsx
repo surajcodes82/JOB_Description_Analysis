@@ -475,7 +475,7 @@ function App() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-6 text-sm text-slate-500 md:flex-row md:px-12 lg:px-20">
           <p>Copyright 2026 JD Analyzer. All rights reserved.</p>
-          <p>Built for smarter resume-to-job matching.</p>
+          <p>Made by Suraj</p>
         </div>
       </footer>
     </main>
