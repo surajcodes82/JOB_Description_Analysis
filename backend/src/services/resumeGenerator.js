@@ -1,0 +1,297 @@
+const {
+  Document, Packer, Paragraph, TextRun,
+  HeadingLevel, AlignmentType, BorderStyle,
+  Table, TableRow, TableCell, WidthType, ShadingType,
+} = require('docx')
+
+function parseResumeSections(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
+  const sections = []
+  let currentHeading = null
+  let currentLines = []
+
+  for (const line of lines) {
+    const isHeading = /^[A-Z][A-Z\s]+$/.test(line) || /^[A-Z][a-z]+(\s[A-Z][a-z]+)*:?\s*$/.test(line)
+    if (isHeading && line.length < 60) {
+      if (currentHeading) {
+        sections.push({ heading: currentHeading, lines: currentLines })
+      }
+      currentHeading = line.replace(/:$/, '').trim()
+      currentLines = []
+    } else {
+      if (!currentHeading) currentHeading = 'Content'
+      currentLines.push(line)
+    }
+  }
+  if (currentHeading) {
+    sections.push({ heading: currentHeading, lines: currentLines })
+  }
+  return sections.length ? sections : [{ heading: 'Resume', lines }]
+}
+
+function createDocument(resumeText, matchedSkills, requiredSkills) {
+  const sections = parseResumeSections(resumeText)
+
+  const tableBorders = {
+    top: { style: BorderStyle.NONE, size: 0 },
+    bottom: { style: BorderStyle.NONE, size: 0 },
+    left: { style: BorderStyle.NONE, size: 0 },
+    right: { style: BorderStyle.NONE, size: 0 },
+  }
+
+  const skillRows = []
+  if (matchedSkills.length) {
+    skillRows.push(
+      new TableRow({
+        tableHeader: true,
+        children: [
+          new TableCell({
+            width: { size: 50, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            shading: { type: ShadingType.CLEAR, fill: 'E0F2FE' },
+            children: [new Paragraph({ children: [new TextRun({ text: 'Matched Skills', bold: true, size: 20, font: 'Calibri' })] })],
+          }),
+          new TableCell({
+            width: { size: 50, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            shading: { type: ShadingType.CLEAR, fill: 'E0F2FE' },
+            children: [new Paragraph({ children: [new TextRun({ text: 'Status', bold: true, size: 20, font: 'Calibri' })] })],
+          }),
+        ],
+      }),
+    )
+    matchedSkills.forEach(skill => {
+      skillRows.push(
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              children: [new Paragraph({ children: [new TextRun({ text: skill, size: 20, font: 'Calibri' })] })],
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              children: [new Paragraph({ children: [new TextRun({ text: '✓ Matched', size: 20, font: 'Calibri', color: '15803D', bold: true })] })],
+            }),
+          ],
+        }),
+      )
+    })
+  }
+
+  const missingSkills = requiredSkills.filter(s => !matchedSkills.includes(s))
+  if (missingSkills.length) {
+    skillRows.push(
+      new TableRow({
+        children: [
+          new TableCell({
+            width: { size: 50, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            children: [new Paragraph({ children: [new TextRun({ text: '', size: 20 })] })],
+          }),
+          new TableCell({
+            width: { size: 50, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            children: [new Paragraph({ children: [new TextRun({ text: '', size: 20 })] })],
+          }),
+        ],
+      }),
+    )
+    missingSkills.forEach(skill => {
+      skillRows.push(
+        new TableRow({
+          children: [
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              children: [new Paragraph({ children: [new TextRun({ text: skill, size: 20, font: 'Calibri' })] })],
+            }),
+            new TableCell({
+              width: { size: 50, type: WidthType.PERCENTAGE },
+              borders: tableBorders,
+              children: [new Paragraph({ children: [new TextRun({ text: 'Needs Improvement', size: 20, font: 'Calibri', color: 'DC2626', bold: true })] })],
+            }),
+          ],
+        }),
+      )
+    })
+  }
+
+  const docChildren = []
+
+  docChildren.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { after: 200 },
+      children: [
+        new TextRun({
+          text: 'JD-Tailored Resume',
+          bold: true,
+          size: 36,
+          font: 'Calibri',
+          color: '0F766E',
+        }),
+      ],
+    }),
+  )
+
+  docChildren.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { after: 400 },
+      border: {
+        bottom: { style: BorderStyle.SINGLE, size: 6, color: '14B8A6' },
+      },
+      children: [
+        new TextRun({
+          text: 'Generated by JD Analyzer — Optimized for ATS',
+          size: 18,
+          font: 'Calibri',
+          color: '64748B',
+          italics: true,
+        }),
+      ],
+    }),
+  )
+
+  for (const section of sections) {
+    docChildren.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 300, after: 120 },
+        border: {
+          bottom: { style: BorderStyle.SINGLE, size: 4, color: '14B8A6' },
+        },
+        children: [
+          new TextRun({
+            text: section.heading,
+            bold: true,
+            size: 28,
+            font: 'Calibri',
+            color: '0F766E',
+          }),
+        ],
+      }),
+    )
+
+    for (const line of section.lines) {
+      const isBullet = /^[•\-*]\s/.test(line)
+      const isSubHeading = /^[A-Z][a-z]+(\s[A-Z][a-z]+)*:\s/.test(line)
+      const cleanLine = line.replace(/^[•\-*]\s/, '').trim()
+
+      if (isBullet) {
+        docChildren.push(
+          new Paragraph({
+            spacing: { before: 60, after: 60 },
+            indent: { left: 360, hanging: 180 },
+            children: [
+              new TextRun({ text: '• ', size: 20, font: 'Calibri' }),
+              new TextRun({ text: cleanLine, size: 20, font: 'Calibri' }),
+            ],
+          }),
+        )
+      } else if (isSubHeading) {
+        const [label, ...rest] = cleanLine.split(':')
+        docChildren.push(
+          new Paragraph({
+            spacing: { before: 80, after: 60 },
+            children: [
+              new TextRun({ text: label + ':', bold: true, size: 22, font: 'Calibri' }),
+              new TextRun({ text: ': ' + rest.join(':'), size: 22, font: 'Calibri' }),
+            ],
+          }),
+        )
+      } else {
+        docChildren.push(
+          new Paragraph({
+            spacing: { before: 60, after: 60 },
+            children: [
+              new TextRun({ text: cleanLine, size: 22, font: 'Calibri' }),
+            ],
+          }),
+        )
+      }
+    }
+  }
+
+  if (requiredSkills.length) {
+    docChildren.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 200 },
+        border: {
+          bottom: { style: BorderStyle.SINGLE, size: 4, color: '14B8A6' },
+        },
+        children: [
+          new TextRun({
+            text: 'Skills Match Summary',
+            bold: true,
+            size: 28,
+            font: 'Calibri',
+            color: '0F766E',
+          }),
+        ],
+      }),
+    )
+
+    docChildren.push(
+      new Paragraph({
+        spacing: { after: 200 },
+        children: [
+          new TextRun({
+            text: 'The table below shows how your resume maps to the job requirements.',
+            size: 20,
+            font: 'Calibri',
+            color: '64748B',
+            italics: true,
+          }),
+        ],
+      }),
+    )
+
+    docChildren.push(
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: skillRows,
+      }),
+    )
+
+    docChildren.push(
+      new Paragraph({
+        spacing: { before: 300, after: 100 },
+        alignment: AlignmentType.CENTER,
+        children: [
+          new TextRun({
+            text: '— End of Resume —',
+            size: 18,
+            font: 'Calibri',
+            color: '94A3B8',
+            italics: true,
+          }),
+        ],
+      }),
+    )
+  }
+
+  return new Document({
+    title: 'JD-Tailored Resume',
+    description: 'Job description matched resume with skills analysis',
+    styles: {
+      default: {
+        document: {
+          run: { font: 'Calibri', size: 22 },
+          paragraph: { spacing: { after: 120 } },
+        },
+      },
+    },
+    sections: [{ children: docChildren }],
+  })
+}
+
+async function generateResumeDocx(resumeText, matchedSkills, requiredSkills) {
+  const doc = createDocument(resumeText, matchedSkills || [], requiredSkills || [])
+  return Packer.toBuffer(doc)
+}
+
+module.exports = { generateResumeDocx }

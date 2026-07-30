@@ -210,23 +210,40 @@ function buildHeuristicAnalysis(jdText, resumeText, rawText = '') {
   const base = analyzeResumeMatch(jdText, resumeText)
   const requiredSkills = dedupeList([...base.matchedSkills, ...base.missingSkills])
   const raw = String(rawText || '').trim()
+  const missingSkills = dedupeList(base.missingSkills)
+  const matchScore = normalizeScore(base.matchScore)
+
+  const sectionInjections = []
+  if (missingSkills.length) {
+    sectionInjections.push({ section: 'Skills', items: missingSkills })
+  }
 
   return {
-    matchScore: normalizeScore(base.matchScore),
+    matchScore,
+    atsScoreBefore: matchScore,
+    atsScoreAfter: Math.min(100, matchScore + Math.round(missingSkills.length * 5)),
     matchedSkills: dedupeList(base.matchedSkills),
-    missingSkills: dedupeList(base.missingSkills),
+    missingSkills,
     requiredSkills,
-    improvedResume: String(base.improvedResume || '').trim(),
-    rewrittenResume: String(base.improvedResume || '').trim(),
-    projectIdeas: getFallbackIdeas(base.missingSkills),
+    missingTechnologies: [],
+    missingKeywords: [],
+    missingResponsibilities: [],
+    missingTools: [],
+    missingSoftSkills: [],
+    atsKeywords: missingSkills,
+    sectionInjections,
+    keywordsAdded: missingSkills.length,
+    skillsAdded: missingSkills.length,
+    sectionsUpdated: missingSkills.length ? ['Skills'] : [],
+    projectIdeas: getFallbackIdeas(missingSkills),
     atsScoreExplanation: raw || [
       `Matched skills count: ${base.matchedSkills.length}`,
-      `Missing skills count: ${base.missingSkills.length}`,
+      `Missing skills count: ${missingSkills.length}`,
       'Score is based on keyword overlap and required skill coverage.',
     ].join('\n'),
-    rejectionInsights: getFallbackRejectionInsights(base.missingSkills),
-    indiaFocusedSuggestions: getFallbackSuggestions(base.missingSkills),
-    realExamples: getFallbackRealExamples(base.missingSkills),
+    rejectionInsights: getFallbackRejectionInsights(missingSkills),
+    indiaFocusedSuggestions: getFallbackSuggestions(missingSkills),
+    realExamples: getFallbackRealExamples(missingSkills),
     internshipGuidance: 'Present college projects with impact, add GitHub links, and show learning roadmap aligned to JD skills.',
   }
 }
@@ -247,8 +264,18 @@ function enrichWithHeuristicIfNeeded(parsed, jdText, resumeText) {
       matchedSkills: parsed.matchedSkills.length ? parsed.matchedSkills : heuristic.matchedSkills,
       missingSkills: parsed.missingSkills.length ? parsed.missingSkills : heuristic.missingSkills,
       matchScore: normalizeScore(parsed.matchScore || heuristic.matchScore),
-      improvedResume: parsed.improvedResume || heuristic.improvedResume,
-      rewrittenResume: parsed.rewrittenResume || parsed.improvedResume || heuristic.rewrittenResume,
+      atsScoreBefore: normalizeScore(parsed.atsScoreBefore || heuristic.atsScoreBefore),
+      atsScoreAfter: normalizeScore(parsed.atsScoreAfter || heuristic.atsScoreAfter),
+      missingTechnologies: parsed.missingTechnologies.length ? parsed.missingTechnologies : heuristic.missingTechnologies,
+      missingKeywords: parsed.missingKeywords.length ? parsed.missingKeywords : heuristic.missingKeywords,
+      missingResponsibilities: parsed.missingResponsibilities.length ? parsed.missingResponsibilities : heuristic.missingResponsibilities,
+      missingTools: parsed.missingTools.length ? parsed.missingTools : heuristic.missingTools,
+      missingSoftSkills: parsed.missingSoftSkills.length ? parsed.missingSoftSkills : heuristic.missingSoftSkills,
+      atsKeywords: parsed.atsKeywords.length ? parsed.atsKeywords : heuristic.atsKeywords,
+      sectionInjections: parsed.sectionInjections.length ? parsed.sectionInjections : heuristic.sectionInjections,
+      keywordsAdded: parsed.keywordsAdded || heuristic.keywordsAdded,
+      skillsAdded: parsed.skillsAdded || heuristic.skillsAdded,
+      sectionsUpdated: parsed.sectionsUpdated.length ? parsed.sectionsUpdated : heuristic.sectionsUpdated,
       projectIdeas: parsed.projectIdeas.length ? parsed.projectIdeas : heuristic.projectIdeas,
       atsScoreExplanation: parsed.atsScoreExplanation || heuristic.atsScoreExplanation,
       rejectionInsights: parsed.rejectionInsights.length ? parsed.rejectionInsights : heuristic.rejectionInsights,
@@ -270,8 +297,13 @@ function parseGeminiAnalysis(rawText) {
   const matchedSkills = normalizeSkillList(parsed.matchedSkills)
   const missingSkills = normalizeSkillList(parsed.missingSkills)
   const requiredSkills = normalizeSkillList(parsed.requiredSkills)
-  const rewrittenResume = String(parsed.rewrittenResume || '').trim()
-  const improvedResume = String(parsed.improvedResume || '').trim()
+  const missingTechnologies = normalizeSkillList(parsed.missingTechnologies)
+  const missingKeywords = normalizeSkillList(parsed.missingKeywords)
+  const missingResponsibilities = normalizeTextList(parsed.missingResponsibilities)
+  const missingTools = normalizeSkillList(parsed.missingTools)
+  const missingSoftSkills = normalizeSkillList(parsed.missingSoftSkills)
+  const atsKeywords = normalizeSkillList(parsed.atsKeywords)
+  const sectionInjections = Array.isArray(parsed.sectionInjections) ? parsed.sectionInjections : []
   const projectIdeas = normalizeTextList(parsed.projectIdeas)
   const rejectionInsights = normalizeTextList(parsed.rejectionInsights)
   const atsScoreExplanation = String(parsed.atsScoreExplanation || '').trim()
@@ -281,11 +313,21 @@ function parseGeminiAnalysis(rawText) {
 
   return {
     matchScore: normalizeScore(parsed.matchScore),
+    atsScoreBefore: normalizeScore(parsed.atsScoreBefore || parsed.matchScore),
+    atsScoreAfter: normalizeScore(parsed.atsScoreAfter || parsed.matchScore),
     matchedSkills,
     missingSkills,
     requiredSkills: requiredSkills.length > 0 ? requiredSkills : Array.from(new Set([...matchedSkills, ...missingSkills])),
-    improvedResume,
-    rewrittenResume: rewrittenResume || improvedResume,
+    missingTechnologies,
+    missingKeywords,
+    missingResponsibilities,
+    missingTools,
+    missingSoftSkills,
+    atsKeywords,
+    sectionInjections,
+    keywordsAdded: Number(parsed.keywordsAdded) || atsKeywords.length,
+    skillsAdded: Number(parsed.skillsAdded) || missingSkills.length,
+    sectionsUpdated: Array.isArray(parsed.sectionsUpdated) ? parsed.sectionsUpdated : sectionInjections.map((s) => s.section),
     projectIdeas,
     atsScoreExplanation,
     rejectionInsights,
@@ -322,8 +364,21 @@ function buildPrompt(jdText, resumeText) {
     '  "requiredSkills": string[],',
     '  "matchedSkills": string[],',
     '  "missingSkills": string[],',
-    '  "improvedResume": string,',
-    '  "rewrittenResume": string,',
+    '  "atsScoreBefore": number,',
+    '  "atsScoreAfter": number,',
+    '  "missingTechnologies": string[],',
+    '  "missingKeywords": string[],',
+    '  "missingResponsibilities": string[],',
+    '  "missingTools": string[],',
+    '  "missingSoftSkills": string[],',
+    '  "atsKeywords": string[],',
+    '  "sectionInjections": [',
+    '    { "section": "Skills", "items": ["Skill 1", "Skill 2"] },',
+    '    { "section": "Experience", "items": ["Bullet point 1", "Bullet point 2"] }',
+    '  ],',
+    '  "keywordsAdded": number,',
+    '  "skillsAdded": number,',
+    '  "sectionsUpdated": string[],',
     '  "projectIdeas": string[],',
     '  "atsScoreExplanation": string,',
     '  "rejectionInsights": string[],',
@@ -334,11 +389,23 @@ function buildPrompt(jdText, resumeText) {
     'Rules:',
     '- CRITICAL: matchScore MUST be calculated strictly as: round((matchedSkills.length / requiredSkills.length) * 100). Do NOT add subjective adjustments. The same inputs must always produce the exact same score.',
     '- matchScore must be 0-100.',
+    '- atsScoreBefore is the same as matchScore (current resume score before updates).',
+    '- atsScoreAfter is the projected score after adding missing content (typically higher).',
     '- requiredSkills should be key skills extracted from JD. List them in alphabetical order for consistency.',
     '- matchedSkills are requiredSkills present in resume. List in alphabetical order.',
     '- missingSkills are requiredSkills missing in resume.',
-    '- improvedResume should be a concise role-targeted improved draft text (2-3 paragraphs highlighting key changes).',
-    '- rewrittenResume: Generate a COMPLETE, ready-to-use resume in plain text that is fully tailored to the Job Description. Include: a professional summary rewritten for the target role, relevant experience section reworded to match JD keywords, skills section organized by relevance to the JD, and education/projects formatted for ATS parsing. The output must read like a real resume, not a summary or analysis.',
+    '- missingTechnologies: Technologies from JD not mentioned in resume.',
+    '- missingKeywords: Important keywords from JD that are absent in resume.',
+    '- missingResponsibilities: Key responsibilities from JD not reflected in resume experience.',
+    '- missingTools: Tools/platforms from JD missing in resume.',
+    '- missingSoftSkills: Soft skills from JD missing in resume.',
+    '- atsKeywords: All keywords that should be added for ATS optimization (union of all missing categories).',
+    '- sectionInjections is the MOST IMPORTANT field. It tells where to inject content into the original resume. Each entry has a "section" (must match resume section names like Skills, Experience, Education, Projects, Certifications, Technical Skills, etc.) and "items" (array of strings to add as bullet points). CRITICAL: Never invent fake companies, job titles, dates, or experience. If a JD requires a technology the user has never used, add it only to Skills/Technical Skills, not Experience.',
+    '- items should be natural bullet points for the section. For Skills section: one skill per item. For Experience section: actual responsibility bullets (but never fake experience). For Technical Skills: technology names.',
+    '- Do NOT dump all keywords into one section. Distribute them naturally across relevant sections.',
+    '- keywordsAdded: total count of unique keywords being added.',
+    '- skillsAdded: total count of skills being added (from all missing categories).',
+    '- sectionsUpdated: array of section names being updated (e.g., ["Skills", "Experience", "Technical Skills"]).',
     '- projectIdeas should be 3-5 practical portfolio projects aligned to missing skills and JD.',
     '- atsScoreExplanation should explain what increased/decreased ATS score in 4-6 bullets as plain text lines.',
     '- rejectionInsights should include 4-8 likely "why rejected" reasons tied to this resume/JD pair.',

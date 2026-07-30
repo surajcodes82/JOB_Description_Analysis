@@ -8,8 +8,7 @@ const multer = require('multer')
 // Always load backend/.env regardless of the current working directory.
 dotenv.config({ path: path.join(__dirname, '..', '.env') })
 
-const { analyzeHandler } = require('./controllers/analyzeController')
-const { listRecentAnalysesHandler } = require('./controllers/analyzeController')
+const { analyzeHandler, listRecentAnalysesHandler, downloadDocxHandler, downloadPdfHandler, previewAnalysisHandler } = require('./controllers/analyzeController')
 const { createSessionHandler } = require('./controllers/authController')
 const { contactHandler } = require('./controllers/contactController')
 const { connectMongo, getDbStatus } = require('./config/database')
@@ -44,6 +43,9 @@ app.get('/', (req, res) => {
       'POST /api/analyze',
       'GET /api/analyses/recent',
       'POST /api/contact',
+      'POST /api/resume/download/docx',
+      'POST /api/resume/download/pdf',
+      'POST /api/resume/preview',
     ],
   })
 })
@@ -59,6 +61,9 @@ app.post('/api/auth/session', createSessionHandler)
 app.post('/api/analyze', upload.single('resume'), analyzeHandler)
 app.get('/api/analyses/recent', listRecentAnalysesHandler)
 app.post('/api/contact', contactHandler)
+app.post('/api/resume/download/docx', downloadDocxHandler)
+app.post('/api/resume/download/pdf', downloadPdfHandler)
+app.post('/api/resume/preview', previewAnalysisHandler)
 
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err?.message || err)

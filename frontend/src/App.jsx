@@ -35,7 +35,11 @@ function App() {
   const [analysisError, setAnalysisError] = useState('')
   const [analysisMessage, setAnalysisMessage] = useState('')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [rewriteCopyMessage, setRewriteCopyMessage] = useState('')
+  const [atsScoreBefore, setAtsScoreBefore] = useState(null)
+  const [atsScoreAfter, setAtsScoreAfter] = useState(null)
+  const [keywordsAdded, setKeywordsAdded] = useState(0)
+  const [skillsAdded, setSkillsAdded] = useState(0)
+  const [sectionsUpdated, setSectionsUpdated] = useState([])
 
   const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'https://job-description-analysis-qe02.onrender.com').replace(/\/$/, '')
 
@@ -86,7 +90,6 @@ function App() {
     event.preventDefault()
     setAnalysisError('')
     setAnalysisMessage('')
-    setRewriteCopyMessage('')
 
     if (!authUser) {
       setAnalysisError('Please login/signup to use core features.')
@@ -130,10 +133,18 @@ function App() {
         new Set([...(result.matchedSkills || []), ...(result.missingSkills || [])]),
       )
 
+      const atsBefore = Number(result.atsScoreBefore) || Number(result.matchScore) || 0
+      const atsAfter = Number(result.atsScoreAfter) || atsBefore
+      setAtsScoreBefore(atsBefore)
+      setAtsScoreAfter(atsAfter)
+      setKeywordsAdded(Number(result.keywordsAdded) || 0)
+      setSkillsAdded(Number(result.skillsAdded) || 0)
+      setSectionsUpdated(Array.isArray(result.sectionsUpdated) ? result.sectionsUpdated : [])
+
       setAnalysisResult({
         ...result,
         requiredSkills,
-        rewrittenResume: result.rewrittenResume || result.improvedResume || '',
+        rewrittenResume: '',
         projectIdeas: Array.isArray(result.projectIdeas) ? result.projectIdeas : [],
         atsScoreExplanation: result.atsScoreExplanation || '',
         rejectionInsights: Array.isArray(result.rejectionInsights) ? result.rejectionInsights : [],
@@ -151,23 +162,6 @@ function App() {
       }
     } finally {
       setIsAnalyzing(false)
-    }
-  }
-
-  const handleOneClickRewrite = async () => {
-    setRewriteCopyMessage('')
-
-    const rewriteText = String(analysisResult?.rewrittenResume || analysisResult?.improvedResume || '').trim()
-    if (!rewriteText) {
-      setRewriteCopyMessage('Rewrite content is not available yet.')
-      return
-    }
-
-    try {
-      await navigator.clipboard.writeText(rewriteText)
-      setRewriteCopyMessage('Resume rewrite copied. Paste and use directly.')
-    } catch {
-      setRewriteCopyMessage('Could not copy automatically. Please copy from the rewrite box.')
     }
   }
 
@@ -320,11 +314,15 @@ function App() {
         isAnalyzing={isAnalyzing}
         analysisError={analysisError}
         analysisMessage={analysisMessage}
-        rewriteCopyMessage={rewriteCopyMessage}
         onInputChange={handleAnalysisInputChange}
         onFileChange={handleResumeFileChange}
         onSubmit={handleAnalyzeSubmit}
-        onRewriteCopy={handleOneClickRewrite}
+        apiBaseUrl={apiBaseUrl}
+        atsScoreBefore={atsScoreBefore}
+        atsScoreAfter={atsScoreAfter}
+        keywordsAdded={keywordsAdded}
+        skillsAdded={skillsAdded}
+        sectionsUpdated={sectionsUpdated}
       />
     )
   }

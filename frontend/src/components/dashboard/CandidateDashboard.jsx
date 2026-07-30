@@ -11,11 +11,15 @@ function CandidateDashboard({
   isAnalyzing,
   analysisError,
   analysisMessage,
-  rewriteCopyMessage,
   onInputChange,
   onFileChange,
   onSubmit,
-  onRewriteCopy,
+  apiBaseUrl,
+  atsScoreBefore,
+  atsScoreAfter,
+  keywordsAdded,
+  skillsAdded,
+  sectionsUpdated,
 }) {
   if (!analysisResult) {
     return (
@@ -103,7 +107,6 @@ function CandidateDashboard({
   }
 
   const safeScore = Math.max(0, Math.min(100, Number(analysisResult?.matchScore || 0)))
-  const rewriteText = String(analysisResult?.rewrittenResume || analysisResult?.improvedResume || '').trim()
   const projectIdeas = Array.isArray(analysisResult?.projectIdeas) ? analysisResult.projectIdeas : []
   const rejectionInsights = Array.isArray(analysisResult?.rejectionInsights) ? analysisResult.rejectionInsights : []
   const atsScoreExplanation = String(analysisResult?.atsScoreExplanation || '').trim()
@@ -258,9 +261,16 @@ function CandidateDashboard({
               cardClass={cardClass}
               atsFeatureItems={atsFeatureItems}
               rejectionInsights={rejectionInsights}
-              rewriteText={rewriteText}
-              rewriteCopyMessage={rewriteCopyMessage}
-              onRewriteCopy={onRewriteCopy}
+              apiBaseUrl={apiBaseUrl}
+              fileId={analysisResult?.fileId}
+              atsScoreBefore={atsScoreBefore}
+              atsScoreAfter={atsScoreAfter}
+              keywordsAdded={keywordsAdded}
+              skillsAdded={skillsAdded}
+              sectionsUpdated={sectionsUpdated}
+              missingKeywords={analysisResult?.missingKeywords || []}
+              missingTechnologies={analysisResult?.missingTechnologies || []}
+              missingSkills={analysisResult?.missingSkills || []}
             />
 
             <CareerBoostColumn
