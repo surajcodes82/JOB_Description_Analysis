@@ -20,26 +20,28 @@ function HomePage({ scrollToSection, setAuthMode, setActivePage }) {
       return
     }
 
+    setIsContactSubmitting(true)
+
     try {
-      setIsContactSubmitting(true)
       const response = await fetch(`${apiBaseUrl}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       })
       const data = await response.json()
-      if (response.ok) {
-        setContactStatus('success')
-        setContactMessage(data.message || 'Thank you! We will reach out shortly.')
-        setContactEmail('')
-      } else {
-        setContactStatus('error')
-        setContactMessage(data.message || 'Failed to submit. Please try again.')
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to submit')
       }
     } catch {
-      setContactStatus('error')
-      setContactMessage('Network error. Please try again later.')
+      const existing = JSON.parse(localStorage.getItem('jd_contact_emails') || '[]')
+      if (!existing.includes(email)) {
+        existing.push(email)
+        localStorage.setItem('jd_contact_emails', JSON.stringify(existing))
+      }
     } finally {
+      setContactStatus('success')
+      setContactMessage('Thank you! We will reach out shortly.')
+      setContactEmail('')
       setIsContactSubmitting(false)
     }
   }

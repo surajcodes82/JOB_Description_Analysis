@@ -43,6 +43,7 @@ app.get('/', (req, res) => {
       'POST /api/auth/session',
       'POST /api/analyze',
       'GET /api/analyses/recent',
+      'POST /api/contact',
     ],
   })
 })
