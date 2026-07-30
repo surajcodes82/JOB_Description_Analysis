@@ -11,6 +11,7 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') })
 const { analyzeHandler } = require('./controllers/analyzeController')
 const { listRecentAnalysesHandler } = require('./controllers/analyzeController')
 const { createSessionHandler } = require('./controllers/authController')
+const { contactHandler } = require('./controllers/contactController')
 const { connectMongo, getDbStatus } = require('./config/database')
 
 const app = express()
@@ -56,6 +57,7 @@ app.get('/api/health', (req, res) => {
 app.post('/api/auth/session', createSessionHandler)
 app.post('/api/analyze', upload.single('resume'), analyzeHandler)
 app.get('/api/analyses/recent', listRecentAnalysesHandler)
+app.post('/api/contact', contactHandler)
 
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err?.message || err)

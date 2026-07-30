@@ -1,4 +1,49 @@
+import { useState } from 'react'
+
 function HomePage({ scrollToSection, setAuthMode, setActivePage }) {
+  const [contactEmail, setContactEmail] = useState('')
+  const [contactStatus, setContactStatus] = useState('')
+  const [contactMessage, setContactMessage] = useState('')
+  const [isContactSubmitting, setIsContactSubmitting] = useState(false)
+
+  const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'https://job-description-analysis-qe02.onrender.com').replace(/\/$/, '')
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault()
+    setContactStatus('')
+    setContactMessage('')
+
+    const email = contactEmail.trim()
+    if (!email || !email.includes('@')) {
+      setContactStatus('error')
+      setContactMessage('Please enter a valid email address.')
+      return
+    }
+
+    try {
+      setIsContactSubmitting(true)
+      const response = await fetch(`${apiBaseUrl}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const data = await response.json()
+      if (response.ok) {
+        setContactStatus('success')
+        setContactMessage(data.message || 'Thank you! We will reach out shortly.')
+        setContactEmail('')
+      } else {
+        setContactStatus('error')
+        setContactMessage(data.message || 'Failed to submit. Please try again.')
+      }
+    } catch {
+      setContactStatus('error')
+      setContactMessage('Network error. Please try again later.')
+    } finally {
+      setIsContactSubmitting(false)
+    }
+  }
+
   return (
     <>
       <section id="home" className="relative min-h-screen overflow-hidden">
@@ -205,20 +250,28 @@ function HomePage({ scrollToSection, setAuthMode, setActivePage }) {
 
             <form
               className="mx-auto mt-8 flex w-full max-w-xl flex-col gap-3 sm:flex-row"
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={handleContactSubmit}
             >
               <input
                 type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
                 placeholder="Insert your email"
                 className="h-14 w-full rounded-xl border border-slate-300 px-4 text-lg text-slate-700 outline-none transition focus:border-teal-400"
               />
               <button
                 type="submit"
-                className="h-14 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-8 text-lg font-bold text-white transition hover:brightness-105"
+                disabled={isContactSubmitting}
+                className="h-14 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-8 text-lg font-bold text-white transition hover:brightness-105 disabled:opacity-60"
               >
-                Send
+                {isContactSubmitting ? 'Sending...' : 'Send'}
               </button>
             </form>
+            {contactMessage ? (
+              <p className={`mt-4 text-sm font-semibold ${contactStatus === 'success' ? 'text-emerald-700' : 'text-red-600'}`}>
+                {contactMessage}
+              </p>
+            ) : null}
           </div>
         </div>
       </section>
