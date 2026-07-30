@@ -64,26 +64,26 @@ function EvaluationInsightsColumn({
       <div>
         <p className={sectionLabelClass}>Evaluation Insights</p>
         <div className={cardClass}>
-          <p className="text-base font-bold text-slate-900">ATS Score Explanation</p>
+          <p className="text-sm font-bold text-slate-900 sm:text-base">ATS Score Explanation</p>
           {atsFeatureItems.length ? (
-            <div className="mt-3 grid gap-3">
+            <div className="mt-2 grid gap-2 sm:mt-3 sm:gap-3">
               {atsFeatureItems.map((feature, index) => (
                 <article
                   key={`ats-feature-${index}`}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 p-3.5"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:p-3.5"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700">Feature {index + 1}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{feature}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-700 sm:text-[11px]">Feature {index + 1}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-700 sm:mt-1.5 sm:text-sm">{feature}</p>
                 </article>
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-slate-500">No ATS explanation generated.</p>
+            <p className="mt-2 text-xs text-slate-500 sm:text-sm">No ATS explanation generated.</p>
           )}
         </div>
 
-        <div className={`${cardClass} mt-4`}>
-          <p className="text-base font-bold text-slate-900">Why Rejected? Insights</p>
+        <div className={`${cardClass} mt-3 sm:mt-4`}>
+          <p className="text-sm font-bold text-slate-900 sm:text-base">Why Rejected? Insights</p>
           <FeatureRowList
             items={rejectionInsights}
             emptyText="No rejection insights generated."
@@ -94,13 +94,13 @@ function EvaluationInsightsColumn({
       </div>
 
       <div className={cardClass}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-base font-bold text-slate-900">JD-Matched Resume Rewrite</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <p className="text-sm font-bold text-slate-900 sm:text-base">JD-Matched Resume Rewrite</p>
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={onRewriteCopy}
-              className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 sm:px-4 sm:py-2 sm:text-sm"
             >
               Copy
             </button>
@@ -108,23 +108,23 @@ function EvaluationInsightsColumn({
               type="button"
               onClick={handleDownload}
               disabled={!rewriteText}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700 disabled:opacity-40 sm:px-4 sm:py-2 sm:text-sm"
             >
               Download
             </button>
           </div>
         </div>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-1.5 text-[10px] text-slate-500 sm:mt-2 sm:text-xs">
           Resume auto-rewritten for the Job Description. Copy or download the ready-to-use version.
         </p>
         <textarea
           readOnly
-          rows={7}
+          rows={5}
           value={rewriteText}
-          className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 sm:mt-2 sm:text-sm"
           placeholder="Rewritten resume will appear here after analysis."
         />
-        {rewriteCopyMessage ? <p className="mt-2 text-sm font-semibold text-teal-700">{rewriteCopyMessage}</p> : null}
+        {rewriteCopyMessage ? <p className="mt-1.5 text-xs font-semibold text-teal-700 sm:mt-2 sm:text-sm">{rewriteCopyMessage}</p> : null}
       </div>
     </div>
   )

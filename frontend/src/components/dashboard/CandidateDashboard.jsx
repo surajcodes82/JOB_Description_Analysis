@@ -19,50 +19,50 @@ function CandidateDashboard({
 }) {
   if (!analysisResult) {
     return (
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50/30 py-14 md:py-20">
-        <div className="mx-auto max-w-5xl px-4">
+      <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50/30 py-12 sm:py-14 md:py-20">
+        <div className="mx-auto max-w-5xl px-3 sm:px-4">
           <div className="text-center">
-            <p className="inline-flex rounded-full border border-cyan-200 bg-cyan-50/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
+            <p className="inline-flex rounded-full border border-cyan-200 bg-cyan-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-700 sm:px-4 sm:py-1.5 sm:text-xs">
               Resume Intelligence Workspace
             </p>
-            <h2 className="mt-4 font-display text-4xl font-extrabold text-slate-900 md:text-6xl">
+            <h2 className="mt-3 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl md:text-6xl">
               Candidate Dashboard
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-600">
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:mt-4 sm:text-base">
               Paste a Job Description, upload your resume — if skills don't match, the resume auto-rewrites to fit the JD. Download the ready version.
             </p>
           </div>
 
-          <div className="mx-auto mt-10 max-w-4xl">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <div className="mb-6 flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-slate-900">Analyze New Resume</h3>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
+          <div className="mx-auto mt-8 max-w-4xl sm:mt-10">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
+              <div className="mb-5 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analyze New Resume</h3>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
                   PDF, DOC, DOCX, TXT
                 </span>
               </div>
 
-              <form className="space-y-5" onSubmit={onSubmit}>
+              <form className="space-y-4 sm:space-y-5" onSubmit={onSubmit}>
                 <div>
-                  <label htmlFor="jd-input" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="jd-input" className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">
                     Job Description
                   </label>
                   <textarea
                     id="jd-input"
                     name="jdText"
-                    rows={8}
+                    rows={6}
                     value={analysisForm.jdText}
                     onChange={onInputChange}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 sm:px-4 sm:py-3"
                     placeholder="Paste complete job description here"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-slate-700">Upload Resume</label>
+                  <label className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">Upload Resume</label>
                   <label
                     htmlFor="resume-upload"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50"
+                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-6 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 sm:px-6 sm:py-8"
                   >
                     <p className="text-sm font-semibold text-slate-700">Click to upload your resume</p>
                     <p className="mt-1 text-xs text-slate-500">One file only</p>
@@ -141,55 +141,55 @@ function CandidateDashboard({
       .filter(Boolean)
   })()
 
-  const sectionLabelClass = 'mb-3 inline-flex rounded-full border border-cyan-100 bg-cyan-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-700'
-  const cardClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm'
+  const sectionLabelClass = 'mb-3 inline-flex rounded-full border border-cyan-100 bg-cyan-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-700 sm:px-3 sm:text-[11px]'
+  const cardClass = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5'
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50/30 py-14 md:py-20">
-      <div className="mx-auto max-w-5xl px-4">
+    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50/30 py-12 sm:py-14 md:py-20">
+      <div className="mx-auto max-w-5xl px-3 sm:px-4">
         <div className="text-center">
-          <p className="inline-flex rounded-full border border-cyan-200 bg-cyan-50/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-cyan-700">
+          <p className="inline-flex rounded-full border border-cyan-200 bg-cyan-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-700 sm:px-4 sm:py-1.5 sm:text-xs">
             Resume Intelligence Workspace
           </p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold text-slate-900 md:text-6xl">
+          <h2 className="mt-3 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl md:text-6xl">
             Candidate Dashboard
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-600">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:mt-4 sm:text-base">
             Analysis complete. Here is your structured report.
           </p>
         </div>
 
-        <div className="mx-auto mt-10 max-w-4xl space-y-6">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <div className="mb-6 flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-slate-900">Analyze New Resume</h3>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
+        <div className="mx-auto mt-8 max-w-4xl space-y-5 sm:mt-10 sm:space-y-6">
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
+              <div className="mb-5 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analyze New Resume</h3>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
                   PDF, DOC, DOCX, TXT
                 </span>
               </div>
 
-              <form className="space-y-5" onSubmit={onSubmit}>
+              <form className="space-y-4 sm:space-y-5" onSubmit={onSubmit}>
                 <div>
-                  <label htmlFor="jd-input" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                  <label htmlFor="jd-input" className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">
                     Job Description
                   </label>
                   <textarea
                     id="jd-input"
                     name="jdText"
-                    rows={8}
+                    rows={6}
                     value={analysisForm.jdText}
                     onChange={onInputChange}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 sm:px-4 sm:py-3"
                     placeholder="Paste complete job description here"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-slate-700">Upload Resume</label>
+                  <label className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">Upload Resume</label>
                   <label
                     htmlFor="resume-upload-2"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50"
+                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-6 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 sm:px-6 sm:py-8"
                   >
                     <p className="text-sm font-semibold text-slate-700">Click to upload your resume</p>
                     <p className="mt-1 text-xs text-slate-500">One file only</p>
@@ -224,15 +224,15 @@ function CandidateDashboard({
               </form>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <div className="mb-5 flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-slate-900">Analysis Output</h3>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-500">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
+              <div className="mb-4 flex flex-col items-start gap-2 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analysis Output</h3>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
                   Structured View
                 </span>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-4 sm:space-y-5">
                 <SummaryStatsRow
                   requiredCount={requiredSkills.length}
                   matchedCount={matchedSkills.length}
@@ -252,7 +252,7 @@ function CandidateDashboard({
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
             <EvaluationInsightsColumn
               sectionLabelClass={sectionLabelClass}
               cardClass={cardClass}

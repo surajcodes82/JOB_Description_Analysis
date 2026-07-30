@@ -7,15 +7,15 @@ function SkillBreakdownSection({ sectionLabelClass, cardClass, requiredSkills, m
     }[tone]
 
     return (
-      <div className="mt-3 flex flex-wrap gap-2.5">
+      <div className="mt-2 flex flex-wrap gap-2 sm:mt-3 sm:gap-2.5">
         {items.length ? items.map((item, index) => (
           <span
             key={`${prefix}-${index}-${item}`}
-            className={`rounded-full border px-3 py-1 text-sm font-semibold ${toneClass}`}
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm ${toneClass}`}
           >
             {item}
           </span>
-        )) : <span className="text-sm text-slate-500">{emptyText}</span>}
+        )) : <span className="text-xs text-slate-500 sm:text-sm">{emptyText}</span>}
       </div>
     )
   }

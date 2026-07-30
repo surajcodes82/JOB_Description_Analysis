@@ -16,6 +16,7 @@ function App() {
   const [activePage, setActivePage] = useState('home')
   const [authMode, setAuthMode] = useState('signup')
   const [isMoreOpen, setIsMoreOpen] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [authUser, setAuthUser] = useState(null)
   const [authMessage, setAuthMessage] = useState('')
   const [authError, setAuthError] = useState('')
@@ -342,130 +343,213 @@ function App() {
   )
 
   return (
-    <main className="relative overflow-x-hidden text-base leading-relaxed md:text-lg">
+    <main className="relative overflow-x-hidden text-sm leading-relaxed sm:text-base md:text-lg">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-        <div className="flex w-full items-center justify-between px-6 py-5 md:px-12 lg:px-20">
+        <div className="flex w-full items-center justify-between px-4 py-3 sm:px-6 sm:py-4 md:px-12 lg:px-20">
           <div
-            className="inline-flex cursor-pointer items-center gap-3"
-            onClick={() => setActivePage('home')}
+            className="inline-flex cursor-pointer items-center gap-2 sm:gap-3"
+            onClick={() => { setActivePage('home'); setIsMobileMenuOpen(false) }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()
                 setActivePage('home')
+                setIsMobileMenuOpen(false)
               }
             }}
             role="button"
             tabIndex={0}
           >
-            <span className="h-3.5 w-3.5 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500" aria-hidden="true" />
-            <strong className="font-display text-2xl font-bold text-slate-900 md:text-3xl">JD Analyzer</strong>
+            <span className="h-3 w-3 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+            <strong className="font-display text-xl font-bold text-slate-900 sm:text-2xl md:text-3xl">JD Analyzer</strong>
           </div>
 
-          {activePage === 'home' || activePage === 'dashboard' ? (
-            <nav className="flex flex-wrap items-center justify-end gap-4 md:gap-6 lg:gap-8" aria-label="Primary navigation">
-              <button type="button" className="whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => scrollToSection('home')}>Home</button>
-              {authUser ? (
-                <button type="button" className="whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => setActivePage('dashboard')}>Core Features</button>
-              ) : null}
-              <button type="button" className="whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => scrollToSection('services')}>Services</button>
-              <div
-                className="relative"
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) {
-                    setIsMoreOpen(false)
-                  }
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    setIsMoreOpen(false)
-                  }
-                }}
-              >
-                <button
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={isMoreOpen}
-                  className="whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                  onClick={() => setIsMoreOpen((prev) => !prev)}
-                >
-                  More
-                </button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-teal-50 hover:text-teal-700 md:hidden"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? (
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
 
-                {isMoreOpen ? (
-                  <div
-                    role="menu"
-                    className="absolute right-0 top-12 z-40 min-w-44 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="block w-full rounded-lg px-4 py-2 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                      onClick={() => handleMoreItemClick('about')}
-                    >
-                      About
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="block w-full rounded-lg px-4 py-2 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                      onClick={() => handleMoreItemClick('process')}
-                    >
-                      Process
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="block w-full rounded-lg px-4 py-2 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                      onClick={() => handleMoreItemClick('testimonials')}
-                    >
-                      Testimonials
-                    </button>
-                  </div>
+          {activePage === 'home' || activePage === 'dashboard' ? (
+            <>
+              <nav className="hidden md:flex md:flex-wrap md:items-center md:justify-end md:gap-4 lg:gap-6" aria-label="Primary navigation">
+                <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => scrollToSection('home')}>Home</button>
+                {authUser ? (
+                  <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => setActivePage('dashboard')}>Core Features</button>
                 ) : null}
-              </div>
-              <button
-                type="button"
-                className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-6 py-3 text-lg font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
-                onClick={
-                  authUser
-                    ? handleLogout
-                    : () => {
-                        setAuthMode('signup')
-                        setActivePage('auth')
-                      }
-                }
-              >
-                {authUser ? 'Logout' : 'Login / Signup'}
-              </button>
-              <button type="button" className="whitespace-nowrap rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-3 text-lg font-bold text-white" onClick={() => scrollToSection('contact')}>Contact</button>
-            </nav>
-          ) : (
-            <nav className="flex items-center gap-4 md:gap-6 lg:gap-8" aria-label="Auth navigation">
-              <button type="button" className="whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => setActivePage('home')}>Home</button>
-              <button
-                type="button"
-                className={`whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold ${authMode === 'login' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
-                onClick={() => setAuthMode('login')}
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                className={`whitespace-nowrap rounded-lg px-5 py-2.5 text-lg font-semibold ${authMode === 'signup' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
-                onClick={() => setAuthMode('signup')}
-              >
-                Signup
-              </button>
-              {authUser ? (
+                <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => scrollToSection('services')}>Services</button>
+                <div
+                  className="relative"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setIsMoreOpen(false)
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      setIsMoreOpen(false)
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={isMoreOpen}
+                    className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base"
+                    onClick={() => setIsMoreOpen((prev) => !prev)}
+                  >
+                    More
+                  </button>
+
+                  {isMoreOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-10 z-40 min-w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                        onClick={() => handleMoreItemClick('about')}
+                      >
+                        About
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                        onClick={() => handleMoreItemClick('process')}
+                      >
+                        Process
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                        onClick={() => handleMoreItemClick('testimonials')}
+                      >
+                        Testimonials
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
                 <button
                   type="button"
-                  className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-lg font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700"
-                  onClick={handleLogout}
+                  className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700 lg:px-5 lg:text-base"
+                  onClick={
+                    authUser
+                      ? handleLogout
+                      : () => {
+                          setAuthMode('signup')
+                          setActivePage('auth')
+                        }
+                  }
                 >
-                  Logout
+                  {authUser ? 'Logout' : 'Login / Signup'}
                 </button>
+                <button type="button" className="whitespace-nowrap rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-4 py-2 text-sm font-bold text-white lg:px-5 lg:text-base" onClick={() => scrollToSection('contact')}>Contact</button>
+              </nav>
+
+              {isMobileMenuOpen ? (
+                <div className="absolute left-0 right-0 top-full z-50 border-b border-slate-200 bg-white px-4 pb-5 pt-3 shadow-lg md:hidden">
+                  <div className="flex flex-col gap-1">
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { scrollToSection('home'); setIsMobileMenuOpen(false) }}>Home</button>
+                    {authUser ? (
+                      <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('dashboard'); setIsMobileMenuOpen(false) }}>Core Features</button>
+                    ) : null}
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { scrollToSection('services'); setIsMobileMenuOpen(false) }}>Services</button>
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { handleMoreItemClick('about'); setIsMobileMenuOpen(false) }}>About</button>
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { handleMoreItemClick('process'); setIsMobileMenuOpen(false) }}>Process</button>
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { handleMoreItemClick('testimonials'); setIsMobileMenuOpen(false) }}>Testimonials</button>
+                    <div className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-3">
+                      <button
+                        type="button"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-center text-base font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
+                        onClick={
+                          authUser
+                            ? () => { handleLogout(); setIsMobileMenuOpen(false) }
+                            : () => { setAuthMode('signup'); setActivePage('auth'); setIsMobileMenuOpen(false) }
+                        }
+                      >
+                        {authUser ? 'Logout' : 'Login / Signup'}
+                      </button>
+                      <button type="button" className="w-full rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 px-3 py-2.5 text-center text-base font-bold text-white" onClick={() => { scrollToSection('contact'); setIsMobileMenuOpen(false) }}>Contact</button>
+                    </div>
+                  </div>
+                </div>
               ) : null}
-            </nav>
+            </>
+          ) : (
+            <>
+              <nav className="hidden md:flex md:items-center md:gap-4 lg:gap-6" aria-label="Auth navigation">
+                <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => setActivePage('home')}>Home</button>
+                <button
+                  type="button"
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold lg:px-4 lg:text-base ${authMode === 'login' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
+                  onClick={() => setAuthMode('login')}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold lg:px-4 lg:text-base ${authMode === 'signup' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
+                  onClick={() => setAuthMode('signup')}
+                >
+                  Signup
+                </button>
+                {authUser ? (
+                  <button
+                    type="button"
+                    className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700 lg:px-4 lg:text-base"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                ) : null}
+              </nav>
+
+              {isMobileMenuOpen ? (
+                <div className="absolute left-0 right-0 top-full z-50 border-b border-slate-200 bg-white px-4 pb-5 pt-3 shadow-lg md:hidden">
+                  <div className="flex flex-col gap-1">
+                    <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('home'); setIsMobileMenuOpen(false) }}>Home</button>
+                    <button
+                      type="button"
+                      className={`w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold ${authMode === 'login' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
+                      onClick={() => { setAuthMode('login'); setIsMobileMenuOpen(false) }}
+                    >
+                      Login
+                    </button>
+                    <button
+                      type="button"
+                      className={`w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold ${authMode === 'signup' ? 'bg-teal-50 text-teal-700' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'}`}
+                      onClick={() => { setAuthMode('signup'); setIsMobileMenuOpen(false) }}
+                    >
+                      Signup
+                    </button>
+                    {authUser ? (
+                      <button
+                        type="button"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700"
+                        onClick={() => { handleLogout(); setIsMobileMenuOpen(false) }}
+                      >
+                        Logout
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </>
           )}
         </div>
       </header>
@@ -473,7 +557,7 @@ function App() {
       {activePage === 'home' ? renderHome() : activePage === 'dashboard' ? renderDashboard() : renderAuthPage()}
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-6 text-sm text-slate-500 md:flex-row md:px-12 lg:px-20">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-1 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:gap-2 sm:px-6 sm:text-sm md:px-12 lg:px-20">
           <p>Copyright 2026 JD Analyzer. All rights reserved.</p>
           <p>Made by Suraj</p>
         </div>
