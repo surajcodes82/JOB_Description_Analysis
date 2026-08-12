@@ -5,6 +5,71 @@ import EvaluationInsightsColumn from './EvaluationInsightsColumn'
 import CareerBoostColumn from './CareerBoostColumn'
 import FeatureRowList from './FeatureRowList'
 
+const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 sm:px-4 sm:py-3'
+
+function AnalysisForm({
+  analysisForm,
+  isAnalyzing,
+  analysisError,
+  analysisMessage,
+  onInputChange,
+  onFileChange,
+  onSubmit,
+  inputId,
+}) {
+  return (
+    <form className="space-y-4 sm:space-y-5" onSubmit={onSubmit}>
+      <div>
+        <label htmlFor={`jd-input-${inputId}`} className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">
+          Job Description
+        </label>
+        <textarea
+          id={`jd-input-${inputId}`}
+          name="jdText"
+          rows={5}
+          value={analysisForm.jdText}
+          onChange={onInputChange}
+          className={inputClass}
+          placeholder="Paste complete job description here"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">Upload Resume</label>
+        <label
+          htmlFor={`resume-upload-${inputId}`}
+          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-5 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 sm:py-6"
+        >
+          <p className="text-sm font-semibold text-slate-700">Click to upload your resume</p>
+          <p className="mt-1 text-xs text-slate-500">PDF, DOC, DOCX, TXT</p>
+          <p className="mt-2 rounded-full border border-cyan-100 bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
+            {analysisForm.resumeFile ? analysisForm.resumeFile.name : 'No file selected'}
+          </p>
+        </label>
+        <input
+          id={`resume-upload-${inputId}`}
+          name="resume"
+          type="file"
+          accept=".pdf,.doc,.docx,.txt"
+          className="sr-only"
+          onChange={onFileChange}
+        />
+      </div>
+
+      {analysisError ? <p className="text-sm font-semibold text-red-600">{analysisError}</p> : null}
+      {analysisMessage ? <p className="text-sm font-semibold text-emerald-700">{analysisMessage}</p> : null}
+
+      <button
+        type="submit"
+        disabled={isAnalyzing}
+        className="h-11 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60"
+      >
+        {isAnalyzing ? 'Analyzing...' : 'Run Core Analysis'}
+      </button>
+    </form>
+  )
+}
+
 function CandidateDashboard({
   analysisResult,
   analysisForm,
@@ -37,7 +102,7 @@ function CandidateDashboard({
             </p>
           </div>
 
-          <div className="mx-auto mt-8 max-w-4xl sm:mt-10">
+          <div className="mx-auto mt-8 max-w-3xl sm:mt-10">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
               <div className="mb-5 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analyze New Resume</h3>
@@ -45,60 +110,16 @@ function CandidateDashboard({
                   PDF, DOC, DOCX, TXT
                 </span>
               </div>
-
-              <form className="space-y-4 sm:space-y-5" onSubmit={onSubmit}>
-                <div>
-                  <label htmlFor="jd-input" className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">
-                    Job Description
-                  </label>
-                  <textarea
-                    id="jd-input"
-                    name="jdText"
-                    rows={6}
-                    value={analysisForm.jdText}
-                    onChange={onInputChange}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 sm:px-4 sm:py-3"
-                    placeholder="Paste complete job description here"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">Upload Resume</label>
-                  <label
-                    htmlFor="resume-upload"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-6 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 sm:px-6 sm:py-8"
-                  >
-                    <p className="text-sm font-semibold text-slate-700">Click to upload your resume</p>
-                    <p className="mt-1 text-xs text-slate-500">One file only</p>
-                    <p className="mt-2 rounded-full border border-cyan-100 bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
-                      {analysisForm.resumeFile ? analysisForm.resumeFile.name : 'No file selected'}
-                    </p>
-                  </label>
-                  <input
-                    id="resume-upload"
-                    name="resume"
-                    type="file"
-                    accept=".pdf,.doc,.docx,.txt"
-                    className="sr-only"
-                    onChange={onFileChange}
-                  />
-                </div>
-
-                {analysisError ? (
-                  <p className="text-sm font-semibold text-red-600">{analysisError}</p>
-                ) : null}
-                {analysisMessage ? (
-                  <p className="text-sm font-semibold text-emerald-700">{analysisMessage}</p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={isAnalyzing}
-                  className="h-11 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60"
-                >
-                  {isAnalyzing ? 'Analyzing...' : 'Run Core Analysis'}
-                </button>
-              </form>
+              <AnalysisForm
+                analysisForm={analysisForm}
+                isAnalyzing={isAnalyzing}
+                analysisError={analysisError}
+                analysisMessage={analysisMessage}
+                onInputChange={onInputChange}
+                onFileChange={onFileChange}
+                onSubmit={onSubmit}
+                inputId="fresh"
+              />
             </div>
           </div>
         </div>
@@ -123,7 +144,7 @@ function CandidateDashboard({
     ? internshipGuidance
         .split(/[\r\n,]+/)
         .map((line) => line.trim())
-.map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
+        .map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
         .filter(Boolean)
     : []
 
@@ -140,16 +161,18 @@ function CandidateDashboard({
         .filter(Boolean)
     }
     return items
-.map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
+      .map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
       .filter(Boolean)
   })()
 
   const sectionLabelClass = 'mb-3 inline-flex rounded-full border border-cyan-100 bg-cyan-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-700 sm:px-3 sm:text-[11px]'
-  const cardClass = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5'
+  const cardClass = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5'
+
+  const improvement = Math.max(0, atsScoreAfter - atsScoreBefore)
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 to-teal-50/30 py-12 sm:py-14 md:py-20">
-      <div className="mx-auto max-w-5xl px-3 sm:px-4">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4">
         <div className="text-center">
           <p className="inline-flex rounded-full border border-cyan-200 bg-cyan-50/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-700 sm:px-4 sm:py-1.5 sm:text-xs">
             Resume Intelligence Workspace
@@ -162,98 +185,64 @@ function CandidateDashboard({
           </p>
         </div>
 
-        <div className="mx-auto mt-8 max-w-4xl space-y-5 sm:mt-10 sm:space-y-6">
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
-              <div className="mb-5 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analyze New Resume</h3>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
-                  PDF, DOC, DOCX, TXT
+        <div className="mx-auto mt-8 max-w-6xl space-y-5 sm:mt-10 sm:space-y-6">
+          <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+            <CoreMatchSection safeScore={safeScore} />
+            <SummaryStatsRow
+              requiredCount={requiredSkills.length}
+              matchedCount={matchedSkills.length}
+              missingCount={missingSkills.length}
+            />
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-bold text-slate-900 sm:text-base">ATS Improvement</p>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                  {improvement > 0 ? `+${improvement} pts` : 'Optimized'}
                 </span>
               </div>
-
-              <form className="space-y-4 sm:space-y-5" onSubmit={onSubmit}>
-                <div>
-                  <label htmlFor="jd-input" className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">
-                    Job Description
-                  </label>
-                  <textarea
-                    id="jd-input"
-                    name="jdText"
-                    rows={6}
-                    value={analysisForm.jdText}
-                    onChange={onInputChange}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 sm:px-4 sm:py-3"
-                    placeholder="Paste complete job description here"
-                  />
+              <div className="mt-5 space-y-3">
+                <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700">Score Before</p>
+                  <p className="font-display text-2xl font-bold text-amber-700 sm:text-3xl">{atsScoreBefore}%</p>
                 </div>
-
-                <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-700 sm:mb-1.5">Upload Resume</label>
-                  <label
-                    htmlFor="resume-upload-2"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-6 text-center transition hover:border-cyan-400 hover:bg-cyan-50/50 sm:px-6 sm:py-8"
-                  >
-                    <p className="text-sm font-semibold text-slate-700">Click to upload your resume</p>
-                    <p className="mt-1 text-xs text-slate-500">One file only</p>
-                    <p className="mt-2 rounded-full border border-cyan-100 bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
-                      {analysisForm.resumeFile ? analysisForm.resumeFile.name : 'No file selected'}
-                    </p>
-                  </label>
-                  <input
-                    id="resume-upload-2"
-                    name="resume"
-                    type="file"
-                    accept=".pdf,.doc,.docx,.txt"
-                    className="sr-only"
-                    onChange={onFileChange}
-                  />
+                <div className="flex justify-center">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-teal-500 text-white shadow-sm">
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </span>
                 </div>
-
-                {analysisError ? (
-                  <p className="text-sm font-semibold text-red-600">{analysisError}</p>
-                ) : null}
-                {analysisMessage ? (
-                  <p className="text-sm font-semibold text-emerald-700">{analysisMessage}</p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={isAnalyzing}
-                  className="h-11 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60"
-                >
-                  {isAnalyzing ? 'Analyzing...' : 'Run Core Analysis'}
-                </button>
-              </form>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
-              <div className="mb-4 flex flex-col items-start gap-2 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analysis Output</h3>
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
-                  Structured View
-                </span>
-              </div>
-
-              <div className="space-y-4 sm:space-y-5">
-                <SummaryStatsRow
-                  requiredCount={requiredSkills.length}
-                  matchedCount={matchedSkills.length}
-                  missingCount={missingSkills.length}
-                />
-
-                <CoreMatchSection sectionLabelClass={sectionLabelClass} safeScore={safeScore} />
-
-                <SkillBreakdownSection
-                  sectionLabelClass={sectionLabelClass}
-                  cardClass={cardClass}
-                  requiredSkills={requiredSkills}
-                  matchedSkills={matchedSkills}
-                  missingSkills={missingSkills}
-                />
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Score After</p>
+                  <p className="font-display text-2xl font-bold text-emerald-700 sm:text-3xl">{atsScoreAfter}%</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full border border-cyan-100 bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-700">
+                    {keywordsAdded || 0} keywords
+                  </span>
+                  <span className="rounded-full border border-teal-100 bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
+                    {skillsAdded || 0} skills
+                  </span>
+                  {(sectionsUpdated || []).map((sec, i) => (
+                    <span
+                      key={`hero-sec-${i}`}
+                      className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600"
+                    >
+                      {sec}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
+
+          <SkillBreakdownSection
+            sectionLabelClass={sectionLabelClass}
+            cardClass={cardClass}
+            requiredSkills={requiredSkills}
+            matchedSkills={matchedSkills}
+            missingSkills={missingSkills}
+          />
 
           <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
             <EvaluationInsightsColumn
@@ -286,7 +275,14 @@ function CandidateDashboard({
 
           {internshipGuidanceItems.length > 0 ? (
             <div className={cardClass}>
-              <p className="text-sm font-bold text-slate-900">Internship-focused Guidance</p>
+              <div className="mb-1 flex items-center gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-emerald-500 text-white shadow-sm">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </span>
+                <p className="text-sm font-bold text-slate-900 sm:text-base">Internship-focused Guidance</p>
+              </div>
               <FeatureRowList
                 items={internshipGuidanceItems}
                 emptyText="No internship guidance generated."
@@ -295,6 +291,28 @@ function CandidateDashboard({
               />
             </div>
           ) : null}
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 md:p-8">
+            <div className="mb-5 flex flex-col items-start gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Analyze New Resume</h3>
+                <p className="mt-1 text-xs text-slate-500 sm:text-sm">Run another analysis to update the report.</p>
+              </div>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
+                PDF, DOC, DOCX, TXT
+              </span>
+            </div>
+            <AnalysisForm
+              analysisForm={analysisForm}
+              isAnalyzing={isAnalyzing}
+              analysisError={analysisError}
+              analysisMessage={analysisMessage}
+              onInputChange={onInputChange}
+              onFileChange={onFileChange}
+              onSubmit={onSubmit}
+              inputId="again"
+            />
+          </div>
         </div>
       </div>
     </section>

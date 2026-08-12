@@ -1,6 +1,15 @@
 import { useCallback, useState } from 'react'
 import FeatureRowList from './FeatureRowList'
 
+const SectionHeader = ({ icon, title }) => (
+  <div className="mb-3 flex items-center gap-2">
+    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-teal-500 text-white shadow-sm">
+      {icon}
+    </span>
+    <p className="text-sm font-bold text-slate-900 sm:text-base">{title}</p>
+  </div>
+)
+
 function EvaluationInsightsColumn({
   sectionLabelClass,
   cardClass,
@@ -70,26 +79,42 @@ function EvaluationInsightsColumn({
       <div>
         <p className={sectionLabelClass}>Evaluation Insights</p>
         <div className={cardClass}>
-          <p className="text-sm font-bold text-slate-900 sm:text-base">ATS Score Explanation</p>
+          <SectionHeader
+            title="ATS Score Explanation"
+            icon={
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            }
+          />
           {atsFeatureItems.length ? (
-            <div className="mt-2 grid gap-2 sm:mt-3 sm:gap-3">
+            <div className="grid gap-2 sm:gap-2.5">
               {atsFeatureItems.map((feature, index) => (
                 <article
                   key={`ats-feature-${index}`}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:p-3.5"
+                  className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3 transition hover:border-cyan-200 hover:bg-cyan-50/40 sm:p-3.5"
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-700 sm:text-[11px]">Feature {index + 1}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-700 sm:mt-1.5 sm:text-sm">{feature}</p>
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-teal-500 text-[11px] font-bold text-white shadow-sm">
+                    {index + 1}
+                  </span>
+                  <p className="text-xs leading-relaxed text-slate-700 sm:mt-0 sm:text-sm">{feature}</p>
                 </article>
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-slate-500 sm:text-sm">No ATS explanation generated.</p>
+            <p className="text-xs text-slate-500 sm:text-sm">No ATS explanation generated.</p>
           )}
         </div>
 
         <div className={`${cardClass} mt-3 sm:mt-4`}>
-          <p className="text-sm font-bold text-slate-900 sm:text-base">Why Rejected? Insights</p>
+          <SectionHeader
+            title="Why Rejected? Insights"
+            icon={
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+              </svg>
+            }
+          />
           <FeatureRowList
             items={rejectionInsights}
             emptyText="No rejection insights generated."
@@ -100,92 +125,90 @@ function EvaluationInsightsColumn({
       </div>
 
       <div className={cardClass}>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-bold text-slate-900 sm:text-base">Auto Updated Resume</p>
-            {hasUpdateData ? (
-              <span className="rounded-full border border-cyan-100 bg-cyan-50 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-700 sm:text-xs">
-                Ready
-              </span>
+        <SectionHeader
+          title="Auto Updated Resume"
+          icon={
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          }
+        />
+
+        {hasUpdateData ? (
+          <>
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              <div className={`${statItemClass} border-amber-100 bg-amber-50/50`}>
+                <p className={statLabelClass}>ATS Score Before</p>
+                <p className={`${statValueClass} text-amber-700`}>{atsScoreBefore}%</p>
+              </div>
+              <div className={`${statItemClass} border-emerald-100 bg-emerald-50/60`}>
+                <p className={statLabelClass}>ATS Score After</p>
+                <p className={`${statValueClass} text-emerald-700`}>
+                  {atsScoreAfter}%
+                  {atsScoreAfter > atsScoreBefore ? (
+                    <span className="ml-1 text-[10px] text-emerald-500">(+{atsScoreAfter - atsScoreBefore})</span>
+                  ) : null}
+                </p>
+              </div>
+              <div className={statItemClass}>
+                <p className={statLabelClass}>Keywords Added</p>
+                <p className={statValueClass}>{keywordsAdded || 0}</p>
+              </div>
+              <div className={statItemClass}>
+                <p className={statLabelClass}>Skills Added</p>
+                <p className={statValueClass}>{skillsAdded || 0}</p>
+              </div>
+            </div>
+
+            {sectionsUpdated && sectionsUpdated.length > 0 ? (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sections:</span>
+                {sectionsUpdated.map((sec, i) => (
+                  <span
+                    key={`sec-${i}`}
+                    className="rounded-full border border-teal-100 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700"
+                  >
+                    {sec}
+                  </span>
+                ))}
+              </div>
             ) : null}
-          </div>
 
-          {hasUpdateData ? (
-            <>
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                <div className={statItemClass}>
-                  <p className={statLabelClass}>ATS Score Before</p>
-                  <p className={statValueClass}>{atsScoreBefore}%</p>
-                </div>
-                <div className={statItemClass}>
-                  <p className={statLabelClass}>ATS Score After</p>
-                  <p className={`${statValueClass} ${atsScoreAfter > atsScoreBefore ? 'text-emerald-700' : ''}`}>
-                    {atsScoreAfter}%
-                    {atsScoreAfter > atsScoreBefore ? (
-                      <span className="ml-1 text-[10px] text-emerald-500">(+{atsScoreAfter - atsScoreBefore})</span>
-                    ) : null}
-                  </p>
-                </div>
-                <div className={statItemClass}>
-                  <p className={statLabelClass}>Keywords Added</p>
-                  <p className={statValueClass}>{keywordsAdded || 0}</p>
-                </div>
-                <div className={statItemClass}>
-                  <p className={statLabelClass}>Skills Added</p>
-                  <p className={statValueClass}>{skillsAdded || 0}</p>
-                </div>
-              </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPreview(true)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-cyan-300 hover:text-cyan-700 sm:px-4 sm:py-2 sm:text-sm"
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownload('docx')}
+                disabled={isDownloadingDocx}
+                className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-40 sm:px-4 sm:py-2 sm:text-sm"
+              >
+                {isDownloadingDocx ? 'Downloading...' : 'Download DOCX'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownload('pdf')}
+                disabled={isDownloadingPdf}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700 disabled:opacity-40 sm:px-4 sm:py-2 sm:text-sm"
+              >
+                {isDownloadingPdf ? 'Downloading...' : 'Download PDF'}
+              </button>
+            </div>
 
-              {sectionsUpdated && sectionsUpdated.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sections:</span>
-                  {sectionsUpdated.map((sec, i) => (
-                    <span
-                      key={`sec-${i}`}
-                      className="rounded-full border border-teal-100 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700"
-                    >
-                      {sec}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPreview(true)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-cyan-300 hover:text-cyan-700 sm:px-4 sm:py-2 sm:text-sm"
-                >
-                  Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownload('docx')}
-                  disabled={isDownloadingDocx}
-                  className="rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-40 sm:px-4 sm:py-2 sm:text-sm"
-                >
-                  {isDownloadingDocx ? 'Downloading...' : 'Download DOCX'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownload('pdf')}
-                  disabled={isDownloadingPdf}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700 disabled:opacity-40 sm:px-4 sm:py-2 sm:text-sm"
-                >
-                  {isDownloadingPdf ? 'Downloading...' : 'Download PDF'}
-                </button>
-              </div>
-
-              <p className="text-[10px] text-slate-400 sm:text-xs">
-                The original resume template is preserved. Content is updated for ATS optimization.
-              </p>
-            </>
-          ) : (
-            <p className="text-xs text-slate-500 sm:text-sm">
-              Run analysis to generate an auto-updated resume.
+            <p className="mt-3 text-[10px] text-slate-400 sm:text-xs">
+              The original resume template is preserved. Content is updated for ATS optimization.
             </p>
-          )}
-        </div>
+          </>
+        ) : (
+          <p className="text-xs text-slate-500 sm:text-sm">
+            Run analysis to generate an auto-updated resume.
+          </p>
+        )}
       </div>
 
       {showPreview ? (
@@ -205,9 +228,9 @@ function EvaluationInsightsColumn({
             </div>
 
             <div className="space-y-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">ATS Score</p>
-                <p className="mt-1 text-lg font-bold text-slate-900">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">ATS Score</p>
+                <p className="mt-1 font-display text-xl font-bold text-emerald-700">
                   {atsScoreBefore}% → {atsScoreAfter}%
                 </p>
               </div>
@@ -283,9 +306,9 @@ function EvaluationInsightsColumn({
             </div>
           </div>
         </div>
-       ) : null}
-     </div>
-   )
+      ) : null}
+    </div>
+  )
 }
 
 export default EvaluationInsightsColumn
