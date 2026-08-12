@@ -45,6 +45,8 @@ function App() {
   const [keywordsAdded, setKeywordsAdded] = useState(0)
   const [skillsAdded, setSkillsAdded] = useState(0)
   const [sectionsUpdated, setSectionsUpdated] = useState([])
+  const [lastAnalyzedJdText, setLastAnalyzedJdText] = useState('')
+  const [lastAnalyzedResumeText, setLastAnalyzedResumeText] = useState('')
 
   const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'https://job-description-analysis-qe02.onrender.com').replace(/\/$/, '')
 
@@ -157,6 +159,8 @@ function App() {
         realExamples: Array.isArray(result.realExamples) ? result.realExamples : [],
         internshipGuidance: result.internshipGuidance || '',
       })
+      setLastAnalyzedJdText(jdText)
+      setLastAnalyzedResumeText(result.resumeText || '')
       setAnalysisMessage('Analysis complete. India-focused advanced report is ready.')
     } catch (error) {
       const message = String(error?.message || '')
@@ -324,11 +328,8 @@ function App() {
         onFileChange={handleResumeFileChange}
         onSubmit={handleAnalyzeSubmit}
         apiBaseUrl={apiBaseUrl}
-        atsScoreBefore={atsScoreBefore}
-        atsScoreAfter={atsScoreAfter}
-        keywordsAdded={keywordsAdded}
-        skillsAdded={skillsAdded}
-        sectionsUpdated={sectionsUpdated}
+        originalResumeText={lastAnalyzedResumeText}
+        jdText={lastAnalyzedJdText}
       />
     )
   }

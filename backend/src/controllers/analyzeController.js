@@ -60,7 +60,7 @@ async function analyzeHandler(req, res) {
 
     return res.status(200).json({
       message: 'Analysis complete',
-      data: { ...analysis, fileId },
+      data: { ...analysis, fileId, resumeText: parsedResumeText },
     })
   } catch (error) {
     return res.status(500).json({

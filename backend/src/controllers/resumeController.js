@@ -1,5 +1,6 @@
 const Resume = require('../models/Resume')
 const { optimizeKeywords } = require('../services/keywordOptimizer')
+const { buildImprovedResume } = require('../services/analyzer')
 
 async function optimizeKeywordsHandler(req, res) {
   try {
@@ -66,6 +67,42 @@ async function createResumeHandler(req, res) {
     return res.status(201).json({ message: 'Resume saved.', data: resume })
   } catch (error) {
     return res.status(500).json({ message: 'Failed to save resume.', error: error.message })
+  }
+}
+
+async function saveImprovedResumeHandler(req, res) {
+  if (Resume.db.readyState !== 1) {
+    return res.status(503).json({ message: 'Database is not connected.' })
+  }
+
+  try {
+    const { originalResumeText = '', jdText = '', analysisResult = {} } = req.body
+
+    if (!originalResumeText.trim()) {
+      return res.status(400).json({ message: 'Original resume text is required.' })
+    }
+
+    if (!jdText.trim()) {
+      return res.status(400).json({ message: 'Job description is required.' })
+    }
+
+    const missingSkills = Array.isArray(analysisResult.missingSkills) ? analysisResult.missingSkills : []
+    const improvedResumeText = buildImprovedResume(originalResumeText, missingSkills, jdText)
+
+    const timestamp = new Date().toISOString().split('T')[0]
+    const title = `AI Improved - ${timestamp}`
+    const role = analysisResult.targetRole || ''
+
+    const resume = await Resume.create({
+      userId: req.firebaseUid,
+      title: title.trim(),
+      role: role.trim(),
+      resumeText: improvedResumeText,
+    })
+
+    return res.status(201).json({ message: 'Improved resume saved as new version.', data: resume })
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to save improved resume.', error: error.message })
   }
 }
 
@@ -141,4 +178,5 @@ module.exports = {
   getResumeHandler,
   updateResumeHandler,
   deleteResumeHandler,
+  saveImprovedResumeHandler,
 }

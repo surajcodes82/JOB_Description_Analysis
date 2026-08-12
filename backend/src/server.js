@@ -11,7 +11,7 @@ dotenv.config({ path: path.join(__dirname, '..', '.env') })
 const { analyzeHandler, listRecentAnalysesHandler, downloadDocxHandler, downloadPdfHandler, previewAnalysisHandler } = require('./controllers/analyzeController')
 const { createSessionHandler } = require('./controllers/authController')
 const { contactHandler } = require('./controllers/contactController')
-const { optimizeKeywordsHandler, listResumesHandler, createResumeHandler, getResumeHandler, updateResumeHandler, deleteResumeHandler } = require('./controllers/resumeController')
+const { optimizeKeywordsHandler, listResumesHandler, createResumeHandler, getResumeHandler, updateResumeHandler, deleteResumeHandler, saveImprovedResumeHandler } = require('./controllers/resumeController')
 const { generateCoverLetterHandler } = require('./controllers/coverLetterController')
 const { generateInterviewQuestionsHandler } = require('./controllers/interviewController')
 const { requireAuth } = require('./middleware/auth')
@@ -53,6 +53,7 @@ app.get('/', (req, res) => {
       'POST /api/keywords/optimize',
       'GET /api/resumes',
       'POST /api/resumes',
+      'POST /api/resumes/improved',
       'POST /api/cover-letter/generate',
       'POST /api/interview/generate',
     ],
@@ -80,6 +81,7 @@ app.post('/api/interview/generate', generateInterviewQuestionsHandler)
 
 app.get('/api/resumes', requireAuth, listResumesHandler)
 app.post('/api/resumes', requireAuth, createResumeHandler)
+app.post('/api/resumes/improved', requireAuth, saveImprovedResumeHandler)
 app.get('/api/resumes/:id', requireAuth, getResumeHandler)
 app.put('/api/resumes/:id', requireAuth, updateResumeHandler)
 app.delete('/api/resumes/:id', requireAuth, deleteResumeHandler)
