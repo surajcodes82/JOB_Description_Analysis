@@ -123,7 +123,7 @@ function CandidateDashboard({
     ? internshipGuidance
         .split(/[\r\n,]+/)
         .map((line) => line.trim())
-        .map((line) => line.replace(/^[\-\u2022*]\s*/, '').replace(/^\d+[).:\-\s]+/, '').trim())
+.map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
         .filter(Boolean)
     : []
 
@@ -140,7 +140,7 @@ function CandidateDashboard({
         .filter(Boolean)
     }
     return items
-      .map((line) => line.replace(/^[\-\u2022*]\s*/, '').replace(/^\d+[).:\-\s]+/, '').trim())
+.map((line) => line.replace(/^[-\u2022*]\s*/, '').replace(/^\d+[).:\s-]+/, '').trim())
       .filter(Boolean)
   })()
 

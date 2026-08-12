@@ -283,9 +283,9 @@ function EvaluationInsightsColumn({
             </div>
           </div>
         </div>
-      ) : null}
-    </div>
-  )
+       ) : null}
+     </div>
+   )
 }
 
 export default EvaluationInsightsColumn

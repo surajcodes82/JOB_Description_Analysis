@@ -11,11 +11,16 @@ import { auth } from './firebase'
 import CandidateDashboard from './components/dashboard/CandidateDashboard'
 import HomePage from './components/home/HomePage'
 import AuthPage from './components/auth/AuthPage'
+import KeywordOptimizer from './components/tools/KeywordOptimizer'
+import ResumeVersions from './components/tools/ResumeVersions'
+import CoverLetter from './components/tools/CoverLetter'
+import InterviewQuestions from './components/tools/InterviewQuestions'
 
 function App() {
   const [activePage, setActivePage] = useState('home')
   const [authMode, setAuthMode] = useState('signup')
   const [isMoreOpen, setIsMoreOpen] = useState(false)
+  const [isToolsOpen, setIsToolsOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [authUser, setAuthUser] = useState(null)
   const [authMessage, setAuthMessage] = useState('')
@@ -270,6 +275,7 @@ function App() {
       setAuthUser(null)
       setAuthMode('login')
       setActivePage('home')
+      setIsToolsOpen(false)
       setAnalysisResult(null)
       setAnalysisMessage('')
       setAnalysisError('')
@@ -340,13 +346,55 @@ function App() {
     />
   )
 
+  const renderLoginRequired = () => (
+    <section className="flex min-h-[60vh] items-center justify-center bg-gradient-to-b from-slate-50 to-teal-50/30 py-14 md:py-20">
+      <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <p className="text-slate-600">Yeh feature use karne ke liye pehle login/signup karein.</p>
+        <button
+          type="button"
+          className="mt-4 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-6 py-3 text-sm font-bold text-white"
+          onClick={() => {
+            setAuthMode('signup')
+            setActivePage('auth')
+          }}
+        >
+          Login / Signup to Continue
+        </button>
+      </div>
+    </section>
+  )
+
+  const renderToolPage = (page) => {
+    if (!authUser) {
+      return renderLoginRequired()
+    }
+
+    if (page === 'keywords') {
+      return <KeywordOptimizer apiBaseUrl={apiBaseUrl} />
+    }
+
+    if (page === 'resumes') {
+      return <ResumeVersions apiBaseUrl={apiBaseUrl} />
+    }
+
+    if (page === 'coverletter') {
+      return <CoverLetter apiBaseUrl={apiBaseUrl} />
+    }
+
+    if (page === 'interview') {
+      return <InterviewQuestions apiBaseUrl={apiBaseUrl} />
+    }
+
+    return renderLoginRequired()
+  }
+
   return (
     <main className="relative overflow-x-hidden text-sm leading-relaxed sm:text-base md:text-lg">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="flex w-full items-center justify-between px-4 py-3 sm:px-6 sm:py-4 md:px-12 lg:px-20">
           <div
             className="inline-flex cursor-pointer items-center gap-2 sm:gap-3"
-            onClick={() => { setActivePage('home'); setIsMobileMenuOpen(false) }}
+            onClick={() => { setActivePage('home'); setIsMobileMenuOpen(false); setIsToolsOpen(false) }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()
@@ -379,12 +427,81 @@ function App() {
             )}
           </button>
 
-          {activePage === 'home' || activePage === 'dashboard' ? (
+          {activePage !== 'auth' ? (
             <>
               <nav className="hidden md:flex md:flex-wrap md:items-center md:justify-end md:gap-4 lg:gap-6" aria-label="Primary navigation">
                 <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => scrollToSection('home')}>Home</button>
                 {authUser ? (
                   <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => setActivePage('dashboard')}>Core Features</button>
+                ) : null}
+                {authUser ? (
+                  <div
+                    className="relative"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setIsToolsOpen(false)
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        setIsToolsOpen(false)
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={isToolsOpen}
+                      className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold lg:px-4 lg:text-base ${
+                        ['keywords', 'resumes', 'coverletter', 'interview'].includes(activePage)
+                          ? 'bg-teal-50 text-teal-700'
+                          : 'text-slate-700 hover:bg-teal-50 hover:text-teal-700'
+                      }`}
+                      onClick={() => setIsToolsOpen((prev) => !prev)}
+                    >
+                      Tools
+                    </button>
+
+                    {isToolsOpen ? (
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-10 z-40 min-w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                          onClick={() => { setActivePage('keywords'); setIsToolsOpen(false) }}
+                        >
+                          Keyword Optimizer
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                          onClick={() => { setActivePage('resumes'); setIsToolsOpen(false) }}
+                        >
+                          Resume Versions
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                          onClick={() => { setActivePage('coverletter'); setIsToolsOpen(false) }}
+                        >
+                          Cover Letter
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                          onClick={() => { setActivePage('interview'); setIsToolsOpen(false) }}
+                        >
+                          Interview Questions
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
                 ) : null}
                 <button type="button" className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700 lg:px-4 lg:text-base" onClick={() => scrollToSection('services')}>Services</button>
                 <div
@@ -465,6 +582,14 @@ function App() {
                     <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { scrollToSection('home'); setIsMobileMenuOpen(false) }}>Home</button>
                     {authUser ? (
                       <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('dashboard'); setIsMobileMenuOpen(false) }}>Core Features</button>
+                    ) : null}
+                    {authUser ? (
+                      <>
+                        <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('keywords'); setIsMobileMenuOpen(false) }}>Keyword Optimizer</button>
+                        <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('resumes'); setIsMobileMenuOpen(false) }}>Resume Versions</button>
+                        <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('coverletter'); setIsMobileMenuOpen(false) }}>Cover Letter</button>
+                        <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { setActivePage('interview'); setIsMobileMenuOpen(false) }}>Interview Questions</button>
+                      </>
                     ) : null}
                     <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { scrollToSection('services'); setIsMobileMenuOpen(false) }}>Services</button>
                     <button type="button" className="w-full rounded-lg px-3 py-2.5 text-left text-base font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-700" onClick={() => { handleMoreItemClick('about'); setIsMobileMenuOpen(false) }}>About</button>
@@ -552,7 +677,13 @@ function App() {
         </div>
       </header>
 
-      {activePage === 'home' ? renderHome() : activePage === 'dashboard' ? renderDashboard() : renderAuthPage()}
+      {activePage === 'home' ? renderHome()
+        : activePage === 'dashboard' ? renderDashboard()
+        : activePage === 'keywords' ? renderToolPage('keywords')
+        : activePage === 'resumes' ? renderToolPage('resumes')
+        : activePage === 'coverletter' ? renderToolPage('coverletter')
+        : activePage === 'interview' ? renderToolPage('interview')
+        : renderAuthPage()}
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-1 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:gap-2 sm:px-6 sm:text-sm md:px-12 lg:px-20">
